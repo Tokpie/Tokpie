@@ -1,0 +1,64 @@
+name: Sync released founder tools
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/catalog/**'
+      - '.github/workflows/founder-tools.yml'
+      - 'README.md'
+permissions:
+  contents: read
+concurrency:
+  group: profile-founder-tools-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  check:
+    outputs:
+      pending: ${{ steps.diff.outputs.pending }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 -IB .github/catalog/test_profile.py
+      - run: python3 -IB .github/catalog/profile.py
+      - id: diff
+        run: |
+          git diff --check
+          if ! git diff --quiet -- README.md; then
+            test "$(git diff --name-only)" = README.md
+            echo 'pending=yes' >> "$GITHUB_OUTPUT"
+          fi
+  publish:
+    needs: check
+    if: needs.check.outputs.pending == 'yes' && github.repository == 'Tokpie/Tokpie' && github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Recheck published links and prepare README
+        run: |
+          python3 -IB .github/catalog/profile.py
+          git diff --check
+          if ! git diff --quiet -- README.md; then
+            test "$(git diff --name-only)" = README.md
+            echo 'CHANGED=yes' >> "$GITHUB_ENV"
+          fi
+      - name: Update only README with its expected previous blob
+        if: env.CHANGED == 'yes'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(gh api repos/Tokpie/Tokpie/git/ref/heads/main --jq .object.sha)" = "$GITHUB_SHA"
+          gh api -X PUT repos/Tokpie/Tokpie/contents/README.md -f branch=main \
+            -f message='Add verified founder tools to the profile' -f sha="$(git rev-parse HEAD:README.md)" \
+            -f content="$(base64 -w0 README.md)" --jq .commit.sha
+          test "$(gh api repos/Tokpie/Tokpie/contents/README.md --jq .sha)" = "$(git hash-object README.md)"
