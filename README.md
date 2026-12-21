@@ -22,5 +22,6 @@ Use Python or a compatible AI assistant. These tools prepare materials and never
 - [CoinMarketCap Application](https://github.com/Tokpie/crypto-founder-skills/blob/main/skills/coinmarketcap-application/SKILL.md) · Draft an application and see what still needs verification.
 - [CoinGecko Application](https://github.com/Tokpie/crypto-founder-skills/blob/main/skills/coingecko-application/SKILL.md) · Prepare a draft for the appropriate listing route.
 - [Trust Wallet Visibility](https://github.com/Tokpie/crypto-founder-skills/blob/main/skills/trust-wallet-visibility/SKILL.md) · Troubleshoot asset identity, artwork and price display.
+- [Vesting Schedule Check](https://github.com/Tokpie/crypto-founder-skills/blob/main/skills/vesting-schedule-check/SKILL.md) · Compare a monthly token vesting schedule CSV against separate allocation and cliff terms when founders want to catch early, missing or incorrect unlocks before launch.
 
 [Browse all tools and new releases](https://github.com/Tokpie/crypto-founder-skills) · [Review Tokpie’s listing process](https://tokpie.io/get-listed/)
